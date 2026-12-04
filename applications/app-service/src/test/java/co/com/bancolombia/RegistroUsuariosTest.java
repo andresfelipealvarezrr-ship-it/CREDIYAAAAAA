@@ -72,4 +72,34 @@ class RegistroUsuariosTest {
                 .header("Access-Control-Request-Method", "POST")
                 .exchange().expectStatus().isForbidden();
     }
+
+    @Test
+    void rechazaSalarioNegativoYDatosMalformados() {
+        client().post().uri("/api/v1/usuarios")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(json("negativo@example.com", "-1"))
+                .exchange()
+                .expectStatus().isBadRequest();
+
+        client().post().uri("/api/v1/usuarios")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(json("texto@example.com", "\"abc\""))
+                .exchange()
+                .expectStatus().isBadRequest();
+
+        client().post().uri("/api/v1/usuarios")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(
+                        json("fecha@example.com", "100")
+                                .replace("2000-01-01", "fecha-invalida")
+                )
+                .exchange()
+                .expectStatus().isBadRequest();
+
+        client().post().uri("/api/v1/usuarios")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue("{")
+                .exchange()
+                .expectStatus().isBadRequest();
+    }
 }

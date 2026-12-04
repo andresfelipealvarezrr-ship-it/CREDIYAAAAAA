@@ -17,16 +17,19 @@ public class ApiExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(ApiExceptionHandler.class);
     @ExceptionHandler(EmailAlreadyRegisteredException.class)
     ResponseEntity<Map<String, String>> duplicate(EmailAlreadyRegisteredException ex) {
+        log.warn("Registro rechazado: correo ya registrado");
         return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", ex.getMessage()));
     }
     @ExceptionHandler(WebExchangeBindException.class)
     ResponseEntity<Map<String, String>> invalid(WebExchangeBindException ex) {
+        log.warn("Registro rechazado: datos de entrada inválidos");
         String message = ex.getFieldErrors().stream().map(e -> e.getField() + ": " + e.getDefaultMessage())
                 .distinct().collect(Collectors.joining("; "));
         return ResponseEntity.badRequest().body(Map.of("error", message));
     }
     @ExceptionHandler(ServerWebInputException.class)
     ResponseEntity<Map<String, String>> malformed(ServerWebInputException ex) {
+        log.warn("Solicitud rechazada: formato de entrada incorrecto");
         return ResponseEntity.badRequest().body(Map.of("error", "Los datos enviados no tienen el formato esperado"));
     }
     @ExceptionHandler(Exception.class)

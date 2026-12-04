@@ -63,3 +63,14 @@ incluyendo ambos valores.
 - `201 Created`: usuario registrado.
 - `400 Bad Request`: datos inválidos.
 - `409 Conflict`: correo ya registrado.
+
+## Pruebas y manejo de errores
+
+Las pruebas incluyen registros válidos, correo duplicado, campos obligatorios,
+salarios fuera de rango y datos con formato incorrecto.
+
+También se comprueba el rollback mediante una transacción de prueba: se guarda
+un usuario, se provoca un fallo y se verifica que el registro no permanezca.
+
+La API responde con mensajes controlados y registra eventos de validación,
+correo duplicado y errores inesperados.
